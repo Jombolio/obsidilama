@@ -44,3 +44,33 @@ export async function searchVault(app: App, query: string): Promise<{ path: stri
     
     return results;
 }
+
+export async function writeNote(app: App, filename: string, content: string, mode: 'create' | 'overwrite' | 'append' = 'create'): Promise<string> {
+    const safeFilename = filename.replace(/\\/g, '/').split('/').pop() || 'untitled.md';
+    const folderPath = '.ollama';
+    const filePath = `${folderPath}/${safeFilename}`;
+
+    const folder = app.vault.getAbstractFileByPath(folderPath);
+    if (!folder) {
+        await app.vault.createFolder(folderPath);
+    }
+
+    const file = app.vault.getAbstractFileByPath(filePath);
+    
+    if (file instanceof TFile) {
+        if (mode === 'create') {
+            return `Error: The file "${safeFilename}" already exists. Please consult the user on whether they want to 'overwrite' it, 'append' to it, or create a different filename.`;
+        } else if (mode === 'overwrite') {
+            await app.vault.modify(file, content);
+            return `Successfully overwritten ${filePath}`;
+        } else if (mode === 'append') {
+            const oldContent = await app.vault.read(file);
+            await app.vault.modify(file, oldContent + '\n' + content);
+            return `Successfully appended to ${filePath}`;
+        }
+    }
+
+    await app.vault.create(filePath, content);
+    return `Successfully created ${filePath}`;
+}
+

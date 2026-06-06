@@ -3,7 +3,7 @@ import { requestUrl } from 'obsidian';
 export interface Message {
     role: 'system' | 'user' | 'assistant' | 'tool';
     content: string;
-    tool_calls?: unknown[];
+    tool_calls?: any[];
     name?: string; // used for tool responses
 }
 
@@ -49,6 +49,22 @@ export const toolsSchema = [
                 required: ['query']
             }
         }
+    },
+    {
+        type: 'function',
+        function: {
+            name: 'write_note',
+            description: 'Write a new markdown file. Files are strictly saved in the .ollama folder. If the file already exists and mode is "create", an error will be returned prompting you to ask the user for permission to overwrite or append.',
+            parameters: {
+                type: 'object',
+                properties: {
+                    filename: { type: 'string', description: 'The name of the file to create, e.g. "meeting_notes.md"' },
+                    content: { type: 'string', description: 'The markdown content to write to the file' },
+                    mode: { type: 'string', enum: ['create', 'overwrite', 'append'], description: 'How to handle existing files. Default is create.' }
+                },
+                required: ['filename', 'content']
+            }
+        }
     }
 ];
 
@@ -86,6 +102,6 @@ export async function chatWithOllama(messages: Message[], model: string = 'qwen2
         return data.message;
     } catch (error: unknown) {
         console.error("Error communicating with Ollama:", error);
-        throw new Error(error.message || String(error));
+        throw new Error((error as Error).message || String(error));
     }
 }

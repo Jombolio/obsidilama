@@ -21,6 +21,9 @@ export class AgentChatView extends ItemView {
     mentionStartIndex: number = -1;
     mentionFiles: TFile[] = [];
     selectedMentionIndex: number = 0;
+    
+    // Chat Logging
+    chatLogFile: TFile | null = null;
 
     constructor(leaf: WorkspaceLeaf) {
         super(leaf);
@@ -159,10 +162,10 @@ export class AgentChatView extends ItemView {
         this.inputArea.rows = 1;
         
         // Auto-resize textarea
-        this.inputArea.addEventListener('input', (e) => {
+        this.inputArea.addEventListener('input', () => {
             this.inputArea.setCssStyles({ height: 'auto' });
             this.inputArea.setCssStyles({ height: Math.min(this.inputArea.scrollHeight, 150) + 'px' });
-            this.handleInputForMentions(e);
+            this.handleInputForMentions();
         });
 
         this.inputArea.addEventListener('keydown', (e) => {
@@ -204,6 +207,7 @@ export class AgentChatView extends ItemView {
         this.conversationHistory = [
             { role: 'system', content: SYSTEM_PROMPT }
         ];
+        this.chatLogFile = null;
     }
 
     handleInputForMentions() {
@@ -286,6 +290,25 @@ export class AgentChatView extends ItemView {
         // Hide empty state if it's the first message
         this.emptyStateContainer.setCssStyles({ display: 'none' });
 
+        // Initialize chat log file if it doesn't exist
+        if (!this.chatLogFile) {
+            const now = new Date();
+            const dateStr = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0') + '_' + String(now.getHours()).padStart(2, '0') + '-' + String(now.getMinutes()).padStart(2, '0');
+            const logPath = `.ollama/.chatlogs/Chat_${dateStr}.md`;
+            
+            let ollamaFolder = this.app.vault.getAbstractFileByPath('.ollama');
+            if (!ollamaFolder) {
+                await this.app.vault.createFolder('.ollama');
+            }
+            
+            let chatlogsFolder = this.app.vault.getAbstractFileByPath('.ollama/.chatlogs');
+            if (!chatlogsFolder) {
+                await this.app.vault.createFolder('.ollama/.chatlogs');
+            }
+            
+            this.chatLogFile = await this.app.vault.create(logPath, `# Agent Chat Session - ${now.toLocaleString()}\n\n`);
+        }
+
         // Clear input
         this.inputArea.value = '';
         this.inputArea.setCssStyles({ height: 'auto' });
@@ -309,6 +332,10 @@ export class AgentChatView extends ItemView {
         
         this.conversationHistory.push({ role: 'user', content: backendQuery });
         
+        if (this.chatLogFile) {
+            await this.app.vault.process(this.chatLogFile, (data) => data + `**User:**\n${userQuery}\n\n`);
+        }
+        
         // Append Agent placeholder
         const agentMsgEl = this.messagesContainer.createDiv({ cls: 'agent-msg assistant-msg' });
         const statusSpan = agentMsgEl.createSpan({ text: 'Agent is starting...' });
@@ -328,6 +355,10 @@ export class AgentChatView extends ItemView {
         });
 
         this.conversationHistory.push({ role: 'assistant', content: result });
+
+        if (this.chatLogFile) {
+            await this.app.vault.process(this.chatLogFile, (data) => data + `**Agent:**\n${result}\n\n---\n\n`);
+        }
 
         statusSpan.setCssStyles({ display: 'none' });
         contentSpan.empty();

@@ -1,6 +1,6 @@
 import { App, Notice } from 'obsidian';
 import { Message, chatWithOllama } from './ollamaClient';
-import { listMarkdownFiles, readNoteContent, searchVault } from './vaultApi';
+import { listMarkdownFiles, readNoteContent, searchVault, writeNote } from './vaultApi';
 
 export async function runAgenticLoop(app: App, messages: Message[], onProgress: (msg: string) => void): Promise<string> {
     let loopCount = 0;
@@ -34,11 +34,14 @@ export async function runAgenticLoop(app: App, messages: Message[], onProgress: 
                         } else if (functionName === 'search_vault') {
                             const results = await searchVault(app, args.query);
                             toolResultStr = JSON.stringify(results);
+                        } else if (functionName === 'write_note') {
+                            const result = await writeNote(app, args.filename, args.content, args.mode);
+                            toolResultStr = result;
                         } else {
                             toolResultStr = `Error: unknown tool ${functionName}`;
                         }
                     } catch (e: unknown) {
-                        toolResultStr = `Error executing tool: ${e.message}`;
+                        toolResultStr = `Error executing tool: ${(e as Error).message || String(e)}`;
                     }
 
                     messages.push({
@@ -53,8 +56,8 @@ export async function runAgenticLoop(app: App, messages: Message[], onProgress: 
             }
         } catch (error: unknown) {
             console.error(error);
-            new Notice(`Ollama Error: ${error.message}`);
-            return `An error occurred while communicating with Ollama:\n\n${error.message || String(error)}\n\nPlease check the Obsidian developer console (Ctrl+Shift+I) for more details.`;
+            new Notice(`Ollama Error: ${(error as Error).message || String(error)}`);
+            return `An error occurred while communicating with Ollama:\n\n${(error as Error).message || String(error)}\n\nPlease check the Obsidian developer console (Ctrl+Shift+I) for more details.`;
         }
     }
 
