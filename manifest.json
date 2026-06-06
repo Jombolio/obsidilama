@@ -1,0 +1,11 @@
+{
+	"id": "obsidian-ollama-agent",
+	"name": "Ollama Agent",
+	"version": "1.0.0",
+	"minAppVersion": "0.15.0",
+	"description": "An autonomous AI agent helper using a local Ollama model.",
+	"author": "Antigravity",
+	"authorUrl": "",
+	"fundingUrl": "",
+	"isDesktopOnly": false
+}
