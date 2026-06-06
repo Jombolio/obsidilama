@@ -8,17 +8,19 @@ export default class OllamaAgentPlugin extends Plugin {
 			(leaf) => new AgentChatView(leaf)
 		);
 
-		this.addRibbonIcon('bot', 'Open Ollama Agent', () => {
-			this.activateView();
-		});
+        // Register the ribbon icon
+        this.addRibbonIcon('bot', 'Open ollama agent', () => {
+            void this.activateView();
+        });
 
-		this.addCommand({
-			id: 'open-ollama-agent-view',
-			name: 'Open Ollama Agent Chat',
-			callback: () => {
-				this.activateView();
-			},
-		});
+        // Add a command to open the view
+        this.addCommand({
+            id: 'open-agent-chat',
+            name: 'Open chat view',
+            callback: () => {
+                void this.activateView();
+            }
+        });
 	}
 
 	async activateView() {
@@ -35,7 +37,7 @@ export default class OllamaAgentPlugin extends Plugin {
 		}
 
 		if (leaf) {
-			workspace.revealLeaf(leaf);
+			void workspace.revealLeaf(leaf);
 		}
 	}
 

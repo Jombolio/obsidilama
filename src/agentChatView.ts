@@ -43,8 +43,8 @@ export class AgentChatView extends ItemView {
 
         const container = this.contentEl;
         container.empty();
-        container.style.padding = '0';
-        container.style.overflow = 'hidden';
+        container.setCssStyles({ padding: '0' });
+        container.setCssStyles({ overflow: 'hidden' });
 
         const viewContainer = container.createDiv({ cls: 'agent-view-container' });
 
@@ -62,7 +62,7 @@ export class AgentChatView extends ItemView {
                     .setIcon('trash')
                     .onClick(() => {
                         this.messagesContainer.empty();
-                        this.emptyStateContainer.style.display = 'flex';
+                        this.emptyStateContainer.setCssStyles({ display: 'flex' });
                         this.resetConversation();
                     })
             );
@@ -83,7 +83,7 @@ export class AgentChatView extends ItemView {
 
         // Capabilities Card
         const capCard = this.emptyStateContainer.createDiv({ cls: 'agent-capabilities-card' });
-        capCard.createEl('h3', { text: 'What can the Agent do?' });
+        capCard.createEl('h3', { text: 'What can the agent do?' });
         const capList = capCard.createEl('ul');
         
         const caps = [
@@ -109,15 +109,15 @@ export class AgentChatView extends ItemView {
         const initBtn = this.emptyStateContainer.createEl('button', { cls: 'agent-init-btn' });
         const initIcon = initBtn.createDiv({ cls: 'agent-init-icon' });
         setIcon(initIcon, 'sparkles');
-        initIcon.style.color = 'white';
+        initIcon.setCssStyles({ color: 'white' });
         
         const initText = initBtn.createDiv({ cls: 'agent-init-text' });
-        initText.createEl('strong', { text: 'Initialize Vault Context' });
+        initText.createEl('strong', { text: 'Initialize vault context' });
         initText.createEl('span', { text: 'Help me understand your vault structure and organization' });
         
         initBtn.onclick = () => {
             this.inputArea.value = "List all markdown files in the root directory and summarize what this vault is mainly about.";
-            this.handleQuery();
+            void this.handleQuery();
         };
 
         // Examples Section
@@ -139,7 +139,7 @@ export class AgentChatView extends ItemView {
             
             btn.onclick = () => {
                 this.inputArea.value = ex.text;
-                this.handleQuery();
+                void this.handleQuery();
             };
         });
 
@@ -148,7 +148,7 @@ export class AgentChatView extends ItemView {
 
         // Input Area
         const inputAreaContainer = viewContainer.createDiv({ cls: 'agent-input-area' });
-        inputAreaContainer.style.position = 'relative';
+        inputAreaContainer.setCssStyles({ position: 'relative' });
         
         this.mentionSuggestionsEl = inputAreaContainer.createDiv({ cls: 'mention-suggestions' });
         
@@ -160,8 +160,8 @@ export class AgentChatView extends ItemView {
         
         // Auto-resize textarea
         this.inputArea.addEventListener('input', (e) => {
-            this.inputArea.style.height = 'auto';
-            this.inputArea.style.height = Math.min(this.inputArea.scrollHeight, 150) + 'px';
+            this.inputArea.setCssStyles({ height: 'auto' });
+            this.inputArea.setCssStyles({ height: Math.min(this.inputArea.scrollHeight, 150) + 'px' });
             this.handleInputForMentions(e);
         });
 
@@ -191,13 +191,13 @@ export class AgentChatView extends ItemView {
 
             if (e.key === 'Enter' && !e.shiftKey) {
                 e.preventDefault();
-                this.handleQuery();
+                void this.handleQuery();
             }
         });
 
         const sendBtn = inputWrapper.createEl('button', { cls: 'agent-send-btn' });
         setIcon(sendBtn, 'play');
-        sendBtn.onclick = () => this.handleQuery();
+        sendBtn.onclick = () => void this.handleQuery();
     }
 
     resetConversation() {
@@ -206,7 +206,7 @@ export class AgentChatView extends ItemView {
         ];
     }
 
-    handleInputForMentions(e: Event) {
+    handleInputForMentions() {
         const val = this.inputArea.value;
         const cursor = this.inputArea.selectionStart ?? val.length;
         
@@ -232,7 +232,7 @@ export class AgentChatView extends ItemView {
         if (this.mentionFiles.length > 0) {
             this.selectedMentionIndex = 0;
             this.renderMentionSuggestions();
-            this.mentionSuggestionsEl.style.display = 'block';
+            this.mentionSuggestionsEl.setCssStyles({ display: 'block' });
         } else {
             this.closeMentions();
         }
@@ -275,7 +275,7 @@ export class AgentChatView extends ItemView {
 
     closeMentions() {
         this.isMentioning = false;
-        this.mentionSuggestionsEl.style.display = 'none';
+        this.mentionSuggestionsEl.setCssStyles({ display: 'none' });
         this.mentionSuggestionsEl.empty();
     }
 
@@ -284,11 +284,11 @@ export class AgentChatView extends ItemView {
         if (!userQuery) return;
         
         // Hide empty state if it's the first message
-        this.emptyStateContainer.style.display = 'none';
+        this.emptyStateContainer.setCssStyles({ display: 'none' });
 
         // Clear input
         this.inputArea.value = '';
-        this.inputArea.style.height = 'auto';
+        this.inputArea.setCssStyles({ height: 'auto' });
 
         // Append user query visually
         const userMsgEl = this.messagesContainer.createDiv({ cls: 'agent-msg user-msg' });
@@ -312,12 +312,12 @@ export class AgentChatView extends ItemView {
         // Append Agent placeholder
         const agentMsgEl = this.messagesContainer.createDiv({ cls: 'agent-msg assistant-msg' });
         const statusSpan = agentMsgEl.createSpan({ text: 'Agent is starting...' });
-        statusSpan.style.color = 'var(--text-muted)';
-        statusSpan.style.fontStyle = 'italic';
+        statusSpan.setCssStyles({ color: 'var(--text-muted)' });
+        statusSpan.setCssStyles({ fontStyle: 'italic' });
         
         const contentSpan = agentMsgEl.createDiv();
-        contentSpan.style.whiteSpace = 'pre-wrap';
-        contentSpan.style.marginTop = '8px';
+        contentSpan.setCssStyles({ whiteSpace: 'pre-wrap' });
+        contentSpan.setCssStyles({ marginTop: '8px' });
 
         // Scroll to bottom
         this.scrollToBottom();
@@ -329,7 +329,7 @@ export class AgentChatView extends ItemView {
 
         this.conversationHistory.push({ role: 'assistant', content: result });
 
-        statusSpan.style.display = 'none';
+        statusSpan.setCssStyles({ display: 'none' });
         contentSpan.empty();
         await MarkdownRenderer.render(this.app, result, contentSpan, '', this);
         this.scrollToBottom();

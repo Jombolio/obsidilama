@@ -3,7 +3,7 @@ import { requestUrl } from 'obsidian';
 export interface Message {
     role: 'system' | 'user' | 'assistant' | 'tool';
     content: string;
-    tool_calls?: any[];
+    tool_calls?: unknown[];
     name?: string; // used for tool responses
 }
 
@@ -74,7 +74,7 @@ export async function chatWithOllama(messages: Message[], model: string = 'qwen2
         if (!data) {
             try {
                 data = JSON.parse(response.text);
-            } catch (e) {
+            } catch (_e) {
                 throw new Error(`Failed to parse Ollama JSON response: ${response.text}`);
             }
         }
@@ -84,7 +84,7 @@ export async function chatWithOllama(messages: Message[], model: string = 'qwen2
         }
 
         return data.message;
-    } catch (error: any) {
+    } catch (error: unknown) {
         console.error("Error communicating with Ollama:", error);
         throw new Error(error.message || String(error));
     }

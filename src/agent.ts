@@ -37,7 +37,7 @@ export async function runAgenticLoop(app: App, messages: Message[], onProgress: 
                         } else {
                             toolResultStr = `Error: unknown tool ${functionName}`;
                         }
-                    } catch (e: any) {
+                    } catch (e: unknown) {
                         toolResultStr = `Error executing tool: ${e.message}`;
                     }
 
@@ -51,7 +51,7 @@ export async function runAgenticLoop(app: App, messages: Message[], onProgress: 
                 // The agent provided a final response without calling a tool
                 return responseMessage.content;
             }
-        } catch (error: any) {
+        } catch (error: unknown) {
             console.error(error);
             new Notice(`Ollama Error: ${error.message}`);
             return `An error occurred while communicating with Ollama:\n\n${error.message || String(error)}\n\nPlease check the Obsidian developer console (Ctrl+Shift+I) for more details.`;
